@@ -30,3 +30,12 @@ def get_history(asset):
             "SELECT asset, source, value, fetched_at FROM rates WHERE asset = ? ORDER BY fetched_at",
             (asset,),
         ).fetchall()
+
+
+def get_last_value(asset, source):
+    with sqlite3.connect(DB_PATH) as conn:
+        row = conn.execute(
+            "SELECT value FROM rates WHERE asset = ? AND source = ? ORDER BY fetched_at DESC LIMIT 1",
+            (asset, source),
+        ).fetchone()
+    return row[0] if row else None
