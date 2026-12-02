@@ -38,3 +38,13 @@ def convert(from_asset, to_asset):
 
     value = cross_rate(table, from_asset, to_asset)
     return Rate(from_asset, to_asset, source, value, datetime.now())
+
+def supported_assets():
+    codes = {r.asset for r in fetch_nbu_rates()}
+    codes.add("UAH")
+    codes |= {r.asset for r in fetch_coingecko_rates()}
+    return codes
+
+
+def is_supported(asset):
+    return asset.upper() in supported_assets()

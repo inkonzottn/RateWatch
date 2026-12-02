@@ -32,12 +32,26 @@ def init_db():
             )
         """)
 
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS digests (
+                chat_id INTEGER NOT NULL,
+                asset TEXT NOT NULL,
+                interval_hours REAL NOT NULL,
+                last_sent_at TEXT,
+                PRIMARY KEY (chat_id, asset)
+            )
+        """)
+
 
 def set_default(chat_id, quote):
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute(
             "INSERT OR REPLACE INTO user_settings (chat_id, default_quote) VALUES (?, ?)",
             (chat_id, quote),
+        )
+        conn.execute(
+            "UPDATE subscriptions SET last_value = NULL WHERE chat_id = ?",
+            (chat_id,),
         )
 
 
@@ -105,3 +119,34 @@ def get_events(limit=10):
             "SELECT level, message, created_at FROM event_log ORDER BY id DESC LIMIT ?",
             (limit,),
         ).fetchall()
+
+
+def add_digest(chat_id, asset, interval_hours):
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO digests (chat_id, asset, interval_hours) VALUES (?, ?, ?)",
+            (chat_id, asset, interval_hours),
+        )
+
+
+def remove_digest(chat_id, asset):
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute(
+            "DELETE FROM digests WHERE chat_id = ? AND asset = ?", (chat_id, asset)
+        )
+
+
+def get_digests(chat_id=None):
+    query = "SELECT chat_id, asset, interval_hours, last_sent_at FROM digests"
+    with sqlite3.connect(DB_PATH) as conn:
+        if chat_id is None:
+            return conn.execute(query).fetchall()
+        return conn.execute(query + " WHERE chat_id = ?", (chat_id,)).fetchall()
+
+
+def mark_digest_sent(chat_id, asset):
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute(
+            "UPDATE digests SET last_sent_at = ? WHERE chat_id = ? AND asset = ?",
+            (datetime.now().isoformat(), chat_id, asset),
+        )
