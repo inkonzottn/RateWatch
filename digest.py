@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 import db
 from converter import convert
+from formatting import format_value
 
 
 def is_due(last_sent_at, interval_hours, now):
@@ -20,5 +21,5 @@ def run_digest_cycle(send):
         except Exception as e:
             db.log_event("ERROR", f"digest {asset}->{quote}: {e}")
             continue
-        send(chat_id, f"1 {asset} = {rate.value:.6g} {quote} ({rate.source})")
+        send(chat_id, f"1 {asset} = {format_value(rate.value)} {quote} ({rate.source})")
         db.mark_digest_sent(chat_id, asset)
