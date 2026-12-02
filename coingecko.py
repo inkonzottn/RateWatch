@@ -13,6 +13,7 @@ def parse_coingecko_response(data, asset):
         raise ValueError(f"CoinGecko не повернув дані для {asset}")
     return Rate(
         asset=asset,
+        quote="USD",
         source="coingecko",
         value=data[coin_id]["usd"],
         fetched_at=datetime.now(),

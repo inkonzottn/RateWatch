@@ -14,6 +14,7 @@ def fetch_nbu_rate(currency):
     item = data[0]
     return Rate(
         asset=currency,
+        quote="UAH",
         source="nbu",
         value=item["rate"],
         fetched_at=datetime.now(),

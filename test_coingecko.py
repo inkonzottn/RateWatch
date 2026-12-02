@@ -6,6 +6,7 @@ def test_parse_valid_response():
     data = {"bitcoin": {"usd": 97000.5}}
     rate = parse_coingecko_response(data, "BTC")
     assert rate.asset == "BTC"
+    assert rate.quote == "USD"
     assert rate.source == "coingecko"
     assert rate.value == 97000.5
 

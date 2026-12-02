@@ -4,7 +4,7 @@ from validation import validate_rate
 
 
 def make_rate(value):
-    return Rate("USD", "nbu", value, datetime.now())
+    return Rate("USD", "UAH", "nbu", value, datetime.now())
 
 
 def test_normal_value():

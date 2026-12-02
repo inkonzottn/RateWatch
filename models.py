@@ -2,9 +2,14 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
-@dataclass(frozen=True)
+from dataclasses import dataclass
+from datetime import datetime
+
+
+@dataclass
 class Rate:
     asset: str
+    quote: str
     source: str
     value: float
     fetched_at: datetime
