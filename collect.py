@@ -1,18 +1,15 @@
+import db
 from nbu import fetch_nbu_rate
-from db import init_db, save_rate, get_history, get_last_value
-from validation import validate_rate
+from collector import process_rate
 
-init_db()
+db.init_db()
 rate = fetch_nbu_rate("USD")
 
-previous = get_last_value(rate.asset, rate.source)
-ok, reason = validate_rate(rate, previous)
-
+ok, reason = process_rate(rate)
 if ok:
-    save_rate(rate)
     print(f"Збережено: {rate.asset} = {rate.value}")
 else:
     print(f"ВІДХИЛЕНО: {rate.asset} = {rate.value} ({reason})")
 
-for row in get_history("USD"):
+for row in db.get_history("USD"):
     print(row)
