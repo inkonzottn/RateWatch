@@ -1,39 +1,32 @@
 import os
 import requests
-from dotenv import load_dotenv, find_dotenv
 from datetime import datetime
+from dotenv import load_dotenv
+
+from cache import cached
 from models import Rate
 
-COIN_IDS = {"BTC": "bitcoin", "ETH": "ethereum", "USDT": "tether"}
-API_URL = "https://api.coingecko.com/api/v3/simple/price"
+load_dotenv()
 
-def parse_coingecko_response(data, asset):
-    coin_id = COIN_IDS[asset]
-    if coin_id not in data:
-        raise ValueError(f"CoinGecko не повернув дані для {asset}")
-    return Rate(
-        asset=asset,
-        quote="USD",
-        source="coingecko",
-        value=data[coin_id]["usd"],
-        fetched_at=datetime.now(),
-    )
+URL = "https://api.coingecko.com/api/v3/exchange_rates"
 
 
-def fetch_coingecko_rate(asset):
-    if asset not in COIN_IDS:
-        raise ValueError(f"Невідомий актив: {asset}")
+def parse_exchange_rates(data):
+    now = datetime.now()
+    rates = []
+    for code, info in data["rates"].items():
+        if info["value"] <= 0:
+            continue  # некоректне значення не беремо
+        rates.append(Rate(asset=code.upper(), quote="BTC", source="coingecko",
+                          value=1 / info["value"], fetched_at=now))
+    return rates
 
-    load_dotenv(find_dotenv())
+
+@cached(120)
+def fetch_coingecko_rates():
     api_key = os.getenv("COINGECKO_API_KEY")
     if not api_key:
         raise RuntimeError("Немає COINGECKO_API_KEY у .env")
-
-    response = requests.get(
-        API_URL,
-        params={"ids": COIN_IDS[asset], "vs_currencies": "usd"},
-        headers={"x-cg-demo-api-key": api_key},
-        timeout=10,
-    )
+    response = requests.get(URL, headers={"x-cg-demo-api-key": api_key}, timeout=10)
     response.raise_for_status()
-    return parse_coingecko_response(response.json(), asset)
+    return parse_exchange_rates(response.json())

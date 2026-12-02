@@ -1,25 +1,23 @@
 import requests
 from datetime import datetime
+
+from cache import cached
 from models import Rate
 
-
-def fetch_nbu_rate(currency):
-    url = f"https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode={currency}&json"
-    response = requests.get(url, timeout=10)
-    data = response.json()
-
-    if not data:
-        raise ValueError(f"НБУ не знає валюту: {currency}")
-
-    item = data[0]
-    return Rate(
-        asset=currency,
-        quote="UAH",
-        source="nbu",
-        value=item["rate"],
-        fetched_at=datetime.now(),
-    )
+NBU_URL = "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json"
 
 
-if __name__ == "__main__":
-    print(fetch_nbu_rate("USD"))
+def parse_nbu_response(data):
+    now = datetime.now()
+    return [
+        Rate(asset=item["cc"], quote="UAH", source="nbu",
+             value=item["rate"], fetched_at=now)
+        for item in data
+    ]
+
+
+@cached(120)
+def fetch_nbu_rates():
+    response = requests.get(NBU_URL, timeout=10)
+    response.raise_for_status()
+    return parse_nbu_response(response.json())

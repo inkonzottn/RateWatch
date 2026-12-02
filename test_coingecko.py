@@ -1,16 +1,15 @@
-import pytest
-from coingecko import parse_coingecko_response
+from coingecko import parse_exchange_rates
 
 
-def test_parse_valid_response():
-    data = {"bitcoin": {"usd": 97000.5}}
-    rate = parse_coingecko_response(data, "BTC")
-    assert rate.asset == "BTC"
-    assert rate.quote == "USD"
-    assert rate.source == "coingecko"
-    assert rate.value == 97000.5
+def test_value_is_inverted():
+    data = {"rates": {"btc": {"value": 1.0}, "eth": {"value": 4.0}}}
+    rates = parse_exchange_rates(data)
+    eth = next(r for r in rates if r.asset == "ETH")
+    assert eth.quote == "BTC"
+    assert eth.value == 0.25
 
 
-def test_parse_missing_coin():
-    with pytest.raises(ValueError):
-        parse_coingecko_response({}, "BTC")
+def test_zero_value_skipped():
+    data = {"rates": {"btc": {"value": 1.0}, "bad": {"value": 0}}}
+    assets = [r.asset for r in parse_exchange_rates(data)]
+    assert "BAD" not in assets
