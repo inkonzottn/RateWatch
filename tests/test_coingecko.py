@@ -1,5 +1,4 @@
-from coingecko import parse_exchange_rates
-
+from app.sources.coingecko import parse_exchange_rates
 
 def test_value_is_inverted():
     data = {"rates": {"btc": {"value": 1.0}, "eth": {"value": 4.0}}}

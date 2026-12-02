@@ -1,5 +1,4 @@
-from cache import cached
-
+from app.utils.cache import cached
 
 def test_cached_calls_once():
     calls = []

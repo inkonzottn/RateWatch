@@ -1,8 +1,9 @@
 from datetime import datetime, timedelta
 
-import db
-from converter import convert
-from validation import validate_rate
+from app import db
+from app.services.converter import convert
+from app.services.validation import validate_rate
+from app.utils.formatting import format_value
 
 COOLDOWN = timedelta(hours=1)
 
@@ -39,7 +40,7 @@ def run_alert_cycle(send):
         )
         if fire:
             sign = "+" if change > 0 else ""
-            send(chat_id, f"{asset}: {sign}{change:.2f}%, зараз {rate.value:.6g} {quote}")
+            send(chat_id, f"{asset}: {sign}{change:.2f}%, зараз {format_value(rate.value)} {quote}")
             db.update_last_value(chat_id, asset, rate.value, alerted=True)
         elif last_value is None:
             db.update_last_value(chat_id, asset, rate.value)

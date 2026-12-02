@@ -2,8 +2,8 @@ from datetime import datetime
 
 import pytest
 
-import converter
-from models import Rate
+from app.services import converter
+from app.models import Rate
 
 NOW = datetime.now()
 

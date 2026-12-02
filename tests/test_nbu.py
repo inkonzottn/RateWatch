@@ -1,5 +1,4 @@
-from nbu import parse_nbu_response
-
+from app.sources.nbu import parse_nbu_response
 
 def test_parse_nbu():
     data = [{"cc": "USD", "rate": 41.5}, {"cc": "EUR", "rate": 45.0}]

@@ -3,8 +3,8 @@ import requests
 from datetime import datetime
 from dotenv import load_dotenv
 
-from cache import cached
-from models import Rate
+from app.utils.cache import cached
+from app.models import Rate
 
 load_dotenv()
 

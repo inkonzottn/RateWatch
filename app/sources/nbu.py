@@ -1,8 +1,8 @@
 import requests
 from datetime import datetime
 
-from cache import cached
-from models import Rate
+from app.utils.cache import cached
+from app.models import Rate
 
 NBU_URL = "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json"
 

@@ -1,6 +1,6 @@
 from datetime import datetime
-from models import Rate
-from validation import validate_rate
+from app.models import Rate
+from app.services.validation import validate_rate
 
 
 def make_rate(value):

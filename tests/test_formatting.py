@@ -1,5 +1,4 @@
-from formatting import format_value
-
+from app.utils.formatting import format_value
 
 def test_large_value():
     assert format_value(4000000) == "4,000,000.00"

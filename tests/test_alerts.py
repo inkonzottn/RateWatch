@@ -2,9 +2,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
-import alerts
-import db
-from models import Rate
+from app import db
+from app.services import alerts
+from app.models import Rate
 
 
 @pytest.fixture(autouse=True)

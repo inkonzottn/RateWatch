@@ -2,9 +2,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
-import db
-import digest
-from models import Rate
+from app import db
+from app.services import digest
+from app.models import Rate
 
 
 @pytest.fixture(autouse=True)

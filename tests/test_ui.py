@@ -1,8 +1,7 @@
 from datetime import datetime
 
-from models import Rate
-import ui
-
+from app.bot import ui
+from app.models import Rate
 
 def labels(kb):
     return [b.text for row in kb.inline_keyboard for b in row]

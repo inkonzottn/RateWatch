@@ -1,8 +1,8 @@
 from datetime import datetime
 
-from coingecko import fetch_coingecko_rates
-from models import Rate
-from nbu import fetch_nbu_rates
+from app.models import Rate
+from app.sources.coingecko import fetch_coingecko_rates
+from app.sources.nbu import fetch_nbu_rates
 
 
 class UnknownAssetError(ValueError):

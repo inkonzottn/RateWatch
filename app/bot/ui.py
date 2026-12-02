@@ -1,7 +1,7 @@
 from aiogram.types import InlineKeyboardButton as Btn
 from aiogram.types import InlineKeyboardMarkup as Markup
 
-from formatting import format_value
+from app.utils.formatting import format_value
 
 QUICK_QUOTES = ["UAH", "USD", "EUR", "BTC"]
 POPULAR = ["BTC", "ETH", "USD", "EUR"]
