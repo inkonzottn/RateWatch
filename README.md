@@ -98,3 +98,48 @@ python -m app
 ```bash
 pytest
 ```
+
+<details>
+<summary>📸 Переглянути скріншоти роботи бота</summary>
+
+<p align="center">
+  <strong>Вітальне повідомлення</strong><br>
+  <img src="docs/images/welcome.png" alt="Вітальне повідомлення" width="340">
+</p>
+
+<p align="center">
+  <strong>Команди</strong><br>
+  <img src="docs/images/commands.png" alt="Команди" width="340">
+</p>
+
+<p align="center">
+  <strong>Головне меню</strong><br>
+  <img src="docs/images/main-menu.png" alt="Головне меню" width="340">
+</p>
+
+<p align="center">
+  <strong>Перегляд курсу</strong><br>
+  <img src="docs/images/show-rate.png" alt="Перегляд курсу" width="340">
+</p>
+
+<p align="center">
+  <strong>Мої підписки</strong><br>
+  <img src="docs/images/subscriptions.png" alt="Мої підписки" width="340">
+</p>
+
+<p align="center">
+  <strong>Налаштування</strong><br>
+  <img src="docs/images/settings.png" alt="Налаштування" width="340">
+</p>
+
+<p align="center">
+  <strong>Сповіщення про зміну курсу %</strong><br>
+  <img src="docs/images/alert.png" alt="Сповіщення про зміну курсу" width="340">
+</p>
+
+<p align="center">
+  <strong>Сповіщення про зміну курсу</strong><br>
+  <img src="docs/images/digest.png" alt="Сповіщення про зміну курсу" width="340">
+</p>
+
+</details>
