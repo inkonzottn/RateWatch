@@ -2,22 +2,28 @@ import sqlite3
 from datetime import datetime
 
 DB_PATH = "ratewatch.db"
+DEFAULT_QUOTE = "UAH"
 
 
 def init_db():
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute("""
-            CREATE TABLE IF NOT EXISTS rates (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                asset TEXT NOT NULL,
-                source TEXT NOT NULL,
-                value REAL NOT NULL,
-                fetched_at TEXT NOT NULL
+            CREATE TABLE IF NOT EXISTS user_settings (
+                chat_id INTEGER PRIMARY KEY,
+                default_quote TEXT NOT NULL
             )
         """)
-
-    with sqlite3.connect(DB_PATH) as conn:
-                conn.execute("""
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS subscriptions (
+                chat_id INTEGER NOT NULL,
+                asset TEXT NOT NULL,
+                threshold_pct REAL NOT NULL,
+                last_value REAL,
+                last_alert_at TEXT,
+                PRIMARY KEY (chat_id, asset)
+            )
+        """)
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS event_log (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 level TEXT NOT NULL,
@@ -27,29 +33,62 @@ def init_db():
         """)
 
 
-def save_rate(rate):
+def set_default(chat_id, quote):
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute(
-            "INSERT INTO rates (asset, source, value, fetched_at) VALUES (?, ?, ?, ?)",
-            (rate.asset, rate.source, rate.value, rate.fetched_at.isoformat()),
+            "INSERT OR REPLACE INTO user_settings (chat_id, default_quote) VALUES (?, ?)",
+            (chat_id, quote),
         )
 
 
-def get_history(asset):
+def get_default(chat_id):
     with sqlite3.connect(DB_PATH) as conn:
+        row = conn.execute(
+            "SELECT default_quote FROM user_settings WHERE chat_id = ?", (chat_id,)
+        ).fetchone()
+    return row[0] if row else DEFAULT_QUOTE
+
+
+def add_subscription(chat_id, asset, threshold_pct):
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO subscriptions (chat_id, asset, threshold_pct) VALUES (?, ?, ?)",
+            (chat_id, asset, threshold_pct),
+        )
+
+
+def remove_subscription(chat_id, asset):
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute(
+            "DELETE FROM subscriptions WHERE chat_id = ? AND asset = ?",
+            (chat_id, asset),
+        )
+
+
+def get_subscriptions(chat_id=None):
+    with sqlite3.connect(DB_PATH) as conn:
+        if chat_id is None:
+            return conn.execute(
+                "SELECT chat_id, asset, threshold_pct, last_value, last_alert_at FROM subscriptions"
+            ).fetchall()
         return conn.execute(
-            "SELECT asset, source, value, fetched_at FROM rates WHERE asset = ? ORDER BY fetched_at",
-            (asset,),
+            "SELECT chat_id, asset, threshold_pct, last_value, last_alert_at FROM subscriptions WHERE chat_id = ?",
+            (chat_id,),
         ).fetchall()
 
 
-def get_last_value(asset, source):
+def update_last_value(chat_id, asset, value, alerted=False):
     with sqlite3.connect(DB_PATH) as conn:
-        row = conn.execute(
-            "SELECT value FROM rates WHERE asset = ? AND source = ? ORDER BY fetched_at DESC LIMIT 1",
-            (asset, source),
-        ).fetchone()
-    return row[0] if row else None
+        if alerted:
+            conn.execute(
+                "UPDATE subscriptions SET last_value = ?, last_alert_at = ? WHERE chat_id = ? AND asset = ?",
+                (value, datetime.now().isoformat(), chat_id, asset),
+            )
+        else:
+            conn.execute(
+                "UPDATE subscriptions SET last_value = ? WHERE chat_id = ? AND asset = ?",
+                (value, chat_id, asset),
+            )
 
 
 def log_event(level, message):
