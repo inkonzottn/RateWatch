@@ -7,9 +7,9 @@ from aiogram.filters import Command, CommandObject
 from aiogram.types import CallbackQuery, Message
 from dotenv import load_dotenv
 
-import db
-import ui
-from converter import convert, is_supported
+from app import db
+from app.bot import ui
+from app.services.converter import convert, is_supported
 
 load_dotenv()
 dp = Dispatcher()
